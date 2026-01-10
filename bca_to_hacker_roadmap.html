@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abdul's Life Ladder | Hyper-Realism</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@300;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #000000;
+            --bg-sidebar: rgba(10, 10, 15, 0.65);
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --primary: #6366f1;
+            --accent: #10b981; /* Bright Green */
+            --danger: #f43f5e;
+            --syllabus: #f59e0b;
+            --skills: #06b6d4;
+            --shadow: 0 10px 40px -10px rgba(0,0,0,0.8);
+            --glass: blur(20px);
+            --glow: 0 0 20px rgba(99, 102, 241, 0.2);
+        }
+
+        body.light-mode {
+            --bg-body: #e2e8f0;
+            --bg-sidebar: rgba(255, 255, 255, 0.85);
+            --bg-card: rgba(255, 255, 255, 0.7);
+            --border: rgba(255, 255, 255, 0.5);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: background 0.3s, border-color 0.3s, color 0.3s; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- HYPER-REALISTIC BACKGROUND --- */
+        .universe {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; pointer-events: none;
+            background: #000;
+        }
+
+        /* THE SUN */
+        .sun {
+            position: absolute; top: -100px; left: -100px; width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(255, 220, 150, 1) 5%, rgba(255, 100, 0, 0.2) 40%, transparent 70%);
+            z-index: 0;
+            filter: blur(40px);
+            opacity: 0.8;
+        }
+        
+        /* Ambient Light Beam */
+        .sun-beam {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.08) 0%, transparent 60%);
+            z-index: 0;
+        }
+
+        /* 200+ Stars */
+        .stars {
+            width: 1px; height: 1px; background: transparent;
+            box-shadow: 
+                /* Layer 1 */
+                10vw 10vh #fff, 20vw 80vh #fff, 40vw 30vh #fff, 60vw 90vh #fff, 80vw 50vh #fff, 50vw 10vh #fff,
+                15vw 15vh #fff, 25vw 85vh #fff, 45vw 35vh #fff, 65vw 95vh #fff, 85vw 55vh #fff, 55vw 15vh #fff,
+                92vw 12vh #fff, 12vw 92vh #fff, 32vw 42vh #fff, 72vw 22vh #fff, 22vw 72vh #fff, 82vw 32vh #fff,
+                /* Layer 2 */
+                5vw 5vh #aaa, 95vw 95vh #aaa, 25vw 45vh #aaa, 75vw 65vh #aaa, 35vw 25vh #aaa, 65vw 75vh #aaa,
+                12vw 52vh #aaa, 82vw 12vh #aaa, 42vw 92vh #aaa, 22vw 32vh #aaa, 92vw 62vh #aaa, 52vw 22vh #aaa,
+                /* Layer 3 - Tiny distant stars */
+                3vw 8vh #666, 13vw 98vh #666, 23vw 48vh #666, 63vw 28vh #666, 83vw 68vh #666, 43vw 18vh #666,
+                93vw 38vh #666, 53vw 88vh #666, 73vw 58vh #666, 33vw 78vh #666, 17vw 37vh #666, 67vw 87vh #666,
+                /* Extra Density */
+                11vw 11vh #fff, 22vw 22vh #aaa, 33vw 33vh #fff, 44vw 44vh #aaa, 55vw 55vh #fff, 66vw 66vh #aaa,
+                77vw 77vh #fff, 88vw 88vh #aaa, 99vw 99vh #fff, 10vw 50vh #aaa, 50vw 10vh #fff, 90vw 50vh #aaa,
+                29vw 19vh #fff, 39vw 29vh #aaa, 49vw 39vh #fff, 59vw 49vh #aaa, 69vw 59vh #fff, 79vw 69vh #aaa;
+            animation: moveStars 120s linear infinite; opacity: 0.8;
+        }
+        @keyframes moveStars { from { transform: translateY(0); } to { transform: translateY(-100vh); } }
+
+        /* 3D Earth & Moon Container */
+        .planetary-system {
+            position: absolute; top: 15%; right: 5%; width: 450px; height: 450px;
+            z-index: -1; animation: floatSystem 20s ease-in-out infinite alternate;
+        }
+
+        /* REALISTIC EARTH */
+        .earth {
+            width: 200px; height: 200px; border-radius: 50%;
+            /* Texture Map of Earth */
+            background: url('https://assets.codepen.io/141041/earth.jpg');
+            background-size: 400px; /* 2x width for rotation */
+            box-shadow: 
+                inset 30px 0 50px 10px rgba(0,0,0,0.95), /* Shadow side */
+                inset -10px 0 20px rgba(255,255,255,0.3), /* Light side */
+                0 0 35px rgba(100, 180, 255, 0.3); /* Atmosphere Glow */
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-15deg);
+            animation: earthRotate 60s linear infinite;
+            z-index: 2;
+        }
+
+        /* Moon Orbit Path */
+        .moon-orbit {
+            width: 400px; height: 400px; border: 1px solid rgba(255,255,255,0.03);
+            border-radius: 50%; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); animation: orbitRotate 35s linear infinite; z-index: 1;
+        }
+
+        /* REALISTIC MOON */
+        .moon {
+            width: 45px; height: 45px; border-radius: 50%;
+            background: url('https://assets.codepen.io/141041/moon.jpg');
+            background-size: cover;
+            position: absolute; top: 45px; left: 45px;
+            box-shadow: inset 10px 0 15px rgba(0,0,0,0.9); /* Shadow on moon */
+            animation: counterRotate 35s linear infinite; /* Keeps moon facing correctly */
+        }
+
+        /* Satellite */
+        .sat-orbit {
+            width: 260px; height: 260px; border-radius: 50%;
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotate(45deg);
+            animation: satRotate 15s linear infinite; z-index: 3;
+        }
+        .satellite {
+            width: 12px; height: 8px; background: #e2e8f0;
+            position: absolute; top: -4px; left: 50%;
+            box-shadow: 0 0 8px rgba(255,255,255,0.8); border-radius: 2px;
+        }
+        /* Solar panels */
+        .satellite::before, .satellite::after {
+            content: ''; position: absolute; top: 2px; width: 14px; height: 4px; background: #3b82f6; opacity: 0.8;
+        }
+        .satellite::before { left: -14px; } .satellite::after { right: -14px; }
+
+        @keyframes earthRotate { from { background-position: 0 0; } to { background-position: 400px 0; } }
+        @keyframes orbitRotate { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes counterRotate { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+        @keyframes satRotate { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes floatSystem { 0% { transform: translateY(0); } 100% { transform: translateY(-20px); } }
+
+        /* --- UI COMPONENTS --- */
+        .sidebar { width: 280px; background: var(--bg-sidebar); border-right: 1px solid var(--border); padding: 30px 20px; display: flex; flex-direction: column; z-index: 100; backdrop-filter: blur(25px); }
+        .brand { font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 30px; display: flex; align-items: center; gap: 12px; text-shadow: 0 0 20px rgba(255,255,255,0.2); }
+        .brand i { color: var(--primary); filter: drop-shadow(0 0 10px var(--primary)); }
+        .nav-menu { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 5px; }
+        .group-title { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; margin: 20px 0 8px 12px; opacity: 0.8; }
+        .nav-btn { background: transparent; border: 1px solid transparent; color: var(--text-muted); padding: 14px 16px; border-radius: 14px; text-align: left; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: 0.3s; font-size: 0.9rem; }
+        .nav-btn:hover { background: rgba(99, 102, 241, 0.1); color: var(--primary); transform: translateX(5px); }
+        .nav-btn.active { background: linear-gradient(90deg, rgba(99, 102, 241, 0.2), transparent); color: var(--text-main); border-left: 3px solid var(--primary); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .nav-btn.urgent.active { background: rgba(244, 63, 94, 0.2); border-left-color: var(--danger); }
+        
+        .theme-toggle-container { margin-top: 20px; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 16px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border); }
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; } .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border); transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); } input:checked + .slider:before { transform: translateX(20px); }
+
+        .main { flex: 1; overflow-y: auto; padding: 40px; position: relative; perspective: 1000px; }
+        .content-wrapper { max-width: 1100px; margin: 0 auto; padding-bottom: 120px; }
+        .header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 50px; padding-bottom: 25px; border-bottom: 1px solid var(--border); animation: fadeIn 1s ease; }
+        h1 { font-family: 'Outfit'; font-size: 2.5rem; font-weight: 800; margin-bottom: 8px; text-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        .subtitle { color: var(--text-muted); font-size: 1.05rem; }
+        .progress-pill { background: rgba(16, 185, 129, 0.1); color: var(--accent); padding: 8px 20px; border-radius: 50px; font-weight: 700; border: 1px solid var(--accent); }
+
+        .section { display: none; } .section.active { display: block; }
+        .section.active .glass-card { animation: slideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .glass-card {
+            background: var(--bg-card); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
+            border: 1px solid var(--border); border-radius: 24px; padding: 30px; margin-bottom: 30px; box-shadow: var(--shadow);
+            transition: transform 0.4s, border-color 0.3s; position: relative; overflow: hidden; opacity: 0; transform: translateY(20px);
+        }
+        .glass-card:hover { transform: translateY(-8px); border-color: rgba(99, 102, 241, 0.4); box-shadow: 0 20px 50px -10px rgba(0,0,0,0.5), var(--glow); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid var(--border); }
+        .sem-title { font-weight: 800; font-size: 1.3rem; color: var(--text-main); font-family: 'Outfit'; }
+        .sem-desc { font-size: 0.9rem; color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .split-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 40px; }
+        .col-title { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .col-title.clg { color: var(--syllabus); } .col-title.skl { color: var(--skills); } .col-title.hck { color: var(--accent); }
+        .task-item { display: flex; align-items: flex-start; padding: 16px; background: rgba(255, 255, 255, 0.02); border-radius: 14px; margin-bottom: 12px; transition: 0.2s; border: 1px solid transparent; }
+        .task-item:hover { background: rgba(255, 255, 255, 0.05); border-color: var(--border); }
+        .checkbox { width: 24px; height: 24px; border: 2px solid var(--text-muted); border-radius: 8px; margin-right: 16px; cursor: pointer; flex-shrink: 0; position: relative; appearance: none; transition: 0.3s; }
+        .checkbox:checked { background: var(--accent); border-color: var(--accent); transform: scale(1.1); }
+        .checkbox:checked::after { content: '✓'; position: absolute; color: white; font-weight: 900; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 14px; }
+        .task-content h4 { font-family: 'Outfit'; font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+        .task-content p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+        .task-item.done .task-content h4 { text-decoration: line-through; opacity: 0.5; color: var(--accent); }
+
+        .routine-row { border-bottom: 1px solid var(--border); padding: 18px 0; }
+        .routine-header { display: flex; align-items: center; justify-content: space-between; cursor: pointer; padding: 5px; border-radius: 8px; transition: 0.2s; }
+        .routine-header:hover { background: rgba(255,255,255,0.05); }
+        .routine-time { color: var(--primary); font-family: 'Outfit'; font-weight: 800; width: 110px; font-size: 1.1rem; }
+        .routine-title { flex: 1; color: var(--text-main); font-weight: 600; }
+        .toggle-btn { background: rgba(255,255,255,0.1); border: 1px solid var(--border); color: var(--text-muted); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+        .toggle-btn.active { background: var(--accent); color: white; border-color: var(--accent); transform: rotate(180deg); }
+        .hidden-details { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; background: rgba(99, 102, 241, 0.05); border-radius: 10px; margin-top: 5px; }
+        .hidden-details.show { max-height: 150px; padding: 15px; }
+        
+        /* --- GREEN LINE FIX --- */
+        .details-content { 
+            font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; 
+            border-left: 3px solid var(--accent); /* BRIGHT GREEN LINE */
+            padding-left: 15px; margin-left: 10px;
+        }
+
+        .war-banner { background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(0,0,0,0)); border: 1px solid var(--danger); padding: 50px; border-radius: 30px; text-align: center; margin-bottom: 40px; box-shadow: 0 0 30px rgba(239, 68, 68, 0.15); animation: pulse 3s infinite; }
+        .timer { font-family: 'Outfit'; font-size: 4rem; font-weight: 800; color: var(--text-main); letter-spacing: -2px; }
+        .footer { margin-top: 60px; text-align: center; border-top: 1px solid var(--border); padding: 30px; font-size: 0.85rem; color: var(--text-muted); }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+        @media (max-width: 768px) { .sidebar { width: 100%; flex-direction: row; height: auto; } .nav-menu { flex-direction: row; } .nav-btn { min-width: 160px; } .split-layout { grid-template-columns: 1fr; } .planetary-system { width: 150px; height: 150px; top: 10%; right: 5%; } .earth { width: 120px; height: 120px; background-size: 240px; } .moon-orbit { width: 220px; height: 220px; } .moon { width: 25px; height: 25px; top: 22px; left: 22px; } .timer { font-size: 3rem; } }
+    </style>
+</head>
+<body class="">
+
+    <div class="universe">
+        <div class="sun"></div> <div class="sun-beam"></div> <div class="stars"></div>
+        <div class="planetary-system">
+            <div class="sat-orbit"><div class="satellite"></div></div>
+            <div class="moon-orbit"><div class="moon"></div></div>
+            <div class="earth"></div>
+        </div>
+    </div>
+
+    <aside class="sidebar">
+        <div class="brand"><i class="fa-solid fa-rocket"></i> ABDUL'S LADDER</div>
+        <div class="nav-menu">
+            <div class="group-title">Immediate</div>
+            <button class="nav-btn urgent active" onclick="switchTab('warroom', this)"><i class="fa-solid fa-siren-on"></i> Exam War Room</button>
+            <div class="group-title">Academic Journey</div>
+            <button class="nav-btn" onclick="switchTab('sem1', this)"><i class="fa-solid fa-book-open"></i> Semester I (Finals)</button>
+            <button class="nav-btn" onclick="switchTab('sem2', this)"><i class="fa-solid fa-seedling"></i> Semester II</button>
+            <button class="nav-btn" onclick="switchTab('sem3', this)"><i class="fa-solid fa-code"></i> Semester III</button>
+            <div class="group-title">Year 2 (Growth)</div>
+            <button class="nav-btn" onclick="switchTab('sem4', this)"><i class="fa-solid fa-shield-halved"></i> Semester IV</button>
+            <button class="nav-btn" onclick="switchTab('sem5', this)"><i class="fa-brands fa-python"></i> Semester V</button>
+            <div class="group-title">Year 3 (Expert)</div>
+            <button class="nav-btn" onclick="switchTab('sem6', this)"><i class="fa-solid fa-briefcase"></i> Semester VI</button>
+            <div class="group-title">Discipline</div>
+            <button class="nav-btn" onclick="switchTab('routine', this)"><i class="fa-solid fa-clock"></i> Daily Protocol</button>
+        </div>
+        <div class="theme-toggle-container">
+            <span style="font-size:0.85rem; color:var(--text-muted); font-weight:600;"><i class="fa-solid fa-moon"></i> Theme</span>
+            <label class="switch"><input type="checkbox" id="themeSwitch" onchange="toggleTheme()"><span class="slider"></span></label>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="content-wrapper">
+            <header class="header">
+                <div><h1>Welcome, Abdul.</h1><div class="subtitle">BCA • Full Stack • Ethical Hacker • Hafiz</div></div>
+                <div style="text-align: right;"><h2 id="progressVal" style="color:var(--accent); font-family: 'Outfit'; margin-bottom: 5px;">0%</h2><span class="progress-pill">Career Progress</span></div>
+            </header>
+
+            <section id="warroom" class="section active">
+                <div class="war-banner">
+                    <h2 style="color:var(--danger)">⚠️ JAN 15-17: MID-SEM EXAMS</h2>
+                    <div class="timer" id="countdown">00d 00h 00m</div>
+                    <p style="color:var(--text-muted)">FOCUS: CLASS TESTS ONLY. NO CODING.</p>
+                </div>
+                <div class="glass-card" style="border-left: 4px solid var(--danger);">
+                    <div class="card-header"><span class="sem-title" style="color:var(--danger)">Class Test Topics</span></div>
+                    <ul class="task-list">
+                        <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>15 Jan: English & Maths</h4><p>Stories: Rahul Bajaj, Narayana Murthy. Maths: Set Theory, Logic Gates.</p></div></li>
+                        <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>16 Jan: IT Basics</h4><p>Block Diagram, RAM/ROM, Binary System, Input/Output Devices.</p></div></li>
+                        <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>16 Jan: Management</h4><p>Planning Process, Org Structure (Line/Staff), Staffing, Leadership.</p></div></li>
+                        <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>17 Jan: Python</h4><p>Lists, Loops (For/While), Tuples, Dictionaries (WsCube Mod 18).</p></div></li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="sem1" class="section">
+                <div class="glass-card">
+                    <div class="card-header"><span class="sem-title">Semester I (Final Syllabus)</span><span style="color:var(--syllabus); font-weight:700;">College Core</span></div>
+                    <div class="split-layout">
+                        <div>
+                            <div class="col-title clg">📚 College (AKU Detailed)</div>
+                            <ul class="task-list">
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>BCA-102: Maths</h4><p>Leibnitz Theorem, Partial Differentiation, Integral Calculus, 2D Geometry (Circles/Lines).</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>BCA-103: IT Basics</h4><p>Algorithm, Flowchart, Windows/Linux History, Network Topologies.</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>BCA-105: Python</h4><p>GUI Programming, Reg Expressions, Classes/Objects, File I/O.</p></div></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <div class="col-title skl">💻 Skills (Post-Exam)</div>
+                            <ul class="task-list">
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>WsCube Module 1</h4><p>HTML5, Forms, CSS Box Model, Flexbox.</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>Touch Typing</h4><p>Target: 30 WPM speed.</p></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sem2" class="section">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <span class="sem-title">Semester II (Feb - Jun 2026)</span>
+                        <span class="sem-desc" style="color:var(--primary)">Frontend Development</span>
+                    </div>
+                    <div class="split-layout">
+                        <div>
+                            <div class="col-title clg">📚 College (AKU)</div>
+                            <ul class="task-list">
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>BCA-204: C Prog</h4><p>Pointers, Structures, Unions, File Handling (fopen, fclose).</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>BCA-202: Num. Maths</h4><p>Newton Raphson, Gauss Elimination, Simpson's Rule.</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>BCA-205: OS & Unix</h4><p>Process Mgmt, Deadlock, Shell Scripts (grep, awk).</p></div></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <div class="col-title skl">💻 WsCube Skills</div>
+                            <ul class="task-list">
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>Module 2: JS Core</h4><p>DOM, Event Bubbling, ES6 (Arrow fn, Destructuring).</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>Project: Portfolio</h4><p>Build Personal Site (HTML/CSS/JS).</p></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sem3" class="section">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <span class="sem-title">Semester III (Jul - Dec 2026)</span>
+                        <span class="sem-desc" style="color:var(--primary)">Backend Development</span>
+                    </div>
+                    <div class="split-layout">
+                        <div>
+                            <div class="col-title clg">📚 College</div>
+                            <ul class="task-list">
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>BCA-301: OOPs (C++)</h4><p>Polymorphism, Inheritance, Virtual Functions, Templates.</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>BCA-303: Java</h4><p>Applets, Multithreading, Exception Handling, Packages.</p></div></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <div class="col-title skl">💻 WsCube Skills</div>
+                            <ul class="task-list">
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>Module 3: React JS</h4><p>Redux Toolkit, Context API, Tailwind, Routing.</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>Module 4: Backend</h4><p>Node.js, Express Middleware, MongoDB Aggregation.</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>Project: Netflix Clone</h4><p>React Frontend with Tailwind CSS & API calls.</p></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sem4" class="section">
+                <div class="glass-card">
+                    <div class="card-header"><span class="sem-title">Semester IV (Jan - Jun 2027)</span><span class="sem-desc" style="color:var(--accent)">Hacking Entry</span></div>
+                    <div class="split-layout">
+                        <div>
+                            <div class="col-title clg">📚 College</div>
+                            <ul class="task-list">
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>BCA-401: RDBMS</h4><p>3NF, BCNF, SQL Triggers, Joins, ER Modeling.</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>BCA-403: Data Structure</h4><p>Linked Lists, Trees (AVL, BST), Sorting (Merge/Quick).</p></div></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <div class="col-title hck">🛡️ Hacking (WsCube)</div>
+                            <ul class="task-list">
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>Kali Linux Setup</h4><p>VirtualBox, Dual Boot.</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>Mod 1: Networking</h4><p>OSI Model, IP Addressing, TCP vs UDP, Ports.</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>Project: E-Commerce</h4><p>Full MERN Stack with Payment Gateway.</p></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sem5" class="section">
+                <div class="glass-card">
+                    <div class="card-header"><span class="sem-title">Semester V (Jul - Dec 2027)</span><span class="sem-desc" style="color:var(--danger)">Advanced Security</span></div>
+                    <div class="split-layout">
+                        <div>
+                            <div class="col-title clg">📚 College</div>
+                            <ul class="task-list">
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>BCA-503: Networks</h4><p>Transport Layer, Network Security, Cryptography.</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>BCA-501: VB.Net</h4><p>Windows Forms, ADO.Net, Event Handling.</p></div></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <div class="col-title hck">🕷️ Advanced Security</div>
+                            <ul class="task-list">
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>Web VAPT (Mod 3)</h4><p>OWASP Top 10, Burp Suite, SQL Injection, XSS.</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>Python Scripting</h4><p>Writing Port Scanners, Keyloggers.</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>MCA Maths</h4><p>Vectors, Calculus (Daily 1 Hr).</p></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sem6" class="section">
+                <div class="glass-card">
+                    <div class="card-header"><span class="sem-title">Semester VI (Jan - Jun 2028)</span><span class="sem-desc" style="color:var(--success)">Endgame</span></div>
+                    <div class="split-layout">
+                        <div>
+                            <div class="col-title hck">🚀 Career Endgame</div>
+                            <ul class="task-list">
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>Final Project (Capstone)</h4><p>Secure Web App (Full Stack + VAPT Report).</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>MCA Entrance</h4><p>Jamia Millia / Osmania Exams.</p></div></li>
+                                <li class="task-item"><input type="checkbox" class="checkbox" onchange="toggleTask(this)"><div class="task-content"><h4>Job Hunt</h4><p>Apply for Cyber Security Analyst roles.</p></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="routine" class="section">
+                <div class="glass-card" style="max-width: 800px; margin: 0 auto;">
+                    <div class="card-header"><span class="sem-title">Daily Protocol (Mon-Sat)</span></div>
+                    
+                    <div class="routine-row">
+                        <div class="routine-header" onclick="toggleDetails('row1', this.querySelector('.toggle-btn'))">
+                            <div class="routine-time">05:00 AM</div>
+                            <div class="routine-title">Fajr + <strong>Quran Hifz</strong></div>
+                            <button class="toggle-btn"><i class="fa-solid fa-chevron-down"></i></button>
+                        </div>
+                        <div id="row1" class="hidden-details"><div class="details-content">• Revise 1 Juz<br>• Recite Surah Yaseen<br>• Dua for Knowledge</div></div>
+                    </div>
+
+                    <div class="routine-row">
+                        <div class="routine-header" onclick="toggleDetails('row2', this.querySelector('.toggle-btn'))">
+                            <div class="routine-time">09:00 AM</div>
+                            <div class="routine-title" style="color:var(--syllabus)">COLLEGE (IIBM)</div>
+                            <button class="toggle-btn"><i class="fa-solid fa-chevron-down"></i></button>
+                        </div>
+                        <div id="row2" class="hidden-details"><div class="details-content">• Focus on BCA Syllabus<br>• Complete Assignments<br>• Library Study</div></div>
+                    </div>
+
+                    <div class="routine-row">
+                        <div class="routine-header" onclick="toggleDetails('row3', this.querySelector('.toggle-btn'))">
+                            <div class="routine-time">02:30 PM</div>
+                            <div class="routine-title" style="color:var(--skills)"><strong>Skill Slot</strong></div>
+                            <button class="toggle-btn"><i class="fa-solid fa-chevron-down"></i></button>
+                        </div>
+                        <div id="row3" class="hidden-details"><div class="details-content">• WsCube Videos<br>• Practice Code (Laptop)<br>• Build Projects</div></div>
+                    </div>
+
+                    <div class="routine-row">
+                        <div class="routine-header" onclick="toggleDetails('row4', this.querySelector('.toggle-btn'))">
+                            <div class="routine-time">06:00 PM</div>
+                            <div class="routine-title">Maghrib + Revision</div>
+                            <button class="toggle-btn"><i class="fa-solid fa-chevron-down"></i></button>
+                        </div>
+                        <div id="row4" class="hidden-details"><div class="details-content">• Quran Revision<br>• Adhkar</div></div>
+                    </div>
+
+                    <div class="routine-row">
+                        <div class="routine-header" onclick="toggleDetails('row5', this.querySelector('.toggle-btn'))">
+                            <div class="routine-time">07:30 PM</div>
+                            <div class="routine-title"><strong>Study Slot</strong></div>
+                            <button class="toggle-btn"><i class="fa-solid fa-chevron-down"></i></button>
+                        </div>
+                        <div id="row5" class="hidden-details"><div class="details-content">• MCA Maths (Calculus)<br>• College Homework</div></div>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+        <footer class="footer">Developed by Abdul Rahman © 2026</footer>
+    </main>
+
+    <script>
+        function toggleTask(checkbox) {
+            const parent = checkbox.closest('.task-item');
+            if (checkbox.checked) { parent.classList.add('done'); triggerConfetti(checkbox); }
+            else { parent.classList.remove('done'); }
+            updateProgress();
+        }
+        function triggerConfetti(element) {
+            const rect = element.getBoundingClientRect();
+            const x = (rect.left + rect.width / 2) / window.innerWidth;
+            const y = (rect.top + rect.height / 2) / window.innerHeight;
+            confetti({ particleCount: 100, spread: 70, origin: { x: x, y: y }, colors: ['#6366f1', '#10b981', '#f59e0b', '#06b6d4'] });
+        }
+        function updateProgress() {
+            const total = document.querySelectorAll('.checkbox').length;
+            const checked = document.querySelectorAll('.checkbox:checked').length;
+            const percent = total === 0 ? 0 : Math.round((checked / total) * 100);
+            document.getElementById('progressVal').innerText = `${percent}%`;
+        }
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            localStorage.setItem('theme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
+        }
+        if (localStorage.getItem('theme') === 'light') { document.body.classList.add('light-mode'); document.getElementById('themeSwitch').checked = true; }
+        
+        function toggleDetails(id, btn) {
+            const el = document.getElementById(id);
+            el.classList.toggle('show'); btn.classList.toggle('active');
+        }
+        
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+        
+        function updateTimer() {
+            const examDate = new Date("Jan 15, 2026 10:30:00").getTime();
+            const now = new Date().getTime();
+            const diff = examDate - now;
+            if (diff < 0) { document.getElementById('countdown').innerText = "LIVE!"; }
+            else {
+                const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById('countdown').innerText = `${d}d ${h}h`;
+            }
+        }
+        setInterval(updateTimer, 1000); updateTimer();
+    </script>
+</body>
+</html>
